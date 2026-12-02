@@ -14,6 +14,6 @@ type command struct {
 
 func (cmd *command) attachToSpan(span trace.Span) {
 	span.SetAttributes(
-		attribute.String("cmd.line", cmd.line), attribute.String("cmd.action", cmd.action),
+		attribute.String("msmtpd.cmd.line", cmd.line), attribute.String("msmtpd.cmd.action", cmd.action),
 	)
 }

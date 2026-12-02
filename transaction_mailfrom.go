@@ -9,7 +9,7 @@ import (
 )
 
 func (t *Transaction) handleMAIL(cmd command) {
-	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "handle_mail",
+	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_mail_from",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -72,8 +72,8 @@ func (t *Transaction) handleMAIL(cmd command) {
 	t.LogDebug("Checking MAIL FROM %s by %v SenderCheckers...",
 		t.MailFrom.String(), len(t.server.SenderCheckers),
 	)
-	t.Span.SetAttributes(attribute.String("from", t.MailFrom.String()))
-	span.SetAttributes(attribute.String("from", t.MailFrom.String()))
+	t.Span.SetAttributes(attribute.String("msmtpd.mail_from", t.MailFrom.String()))
+	span.SetAttributes(attribute.String("msmtpd.mail_from", t.MailFrom.String()))
 	for k := range t.server.SenderCheckers {
 		err = t.server.SenderCheckers[k](ctxWithTracer, t)
 		if err != nil {

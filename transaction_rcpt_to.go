@@ -8,7 +8,7 @@ import (
 )
 
 func (t *Transaction) handleRCPT(cmd command) {
-	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "handle_rcpt",
+	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_rcpt_to",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -91,14 +91,14 @@ func (t *Transaction) handleRCPT(cmd command) {
 	for i := range t.RcptTo {
 		recipientsAsStrings[i] = t.RcptTo[i].String()
 	}
-	t.Span.SetAttributes(attribute.StringSlice("to", recipientsAsStrings))
-	span.SetAttributes(attribute.StringSlice("to", recipientsAsStrings))
+	t.Span.SetAttributes(attribute.StringSlice("msmtpd.rcpt_to", recipientsAsStrings))
+	span.SetAttributes(attribute.StringSlice("msmtpd.rcpt_to", recipientsAsStrings))
 	aliasesAsStrings := make([]string, len(t.Aliases))
 	for i := range t.Aliases {
 		aliasesAsStrings[i] = t.Aliases[i].String()
 	}
-	t.Span.SetAttributes(attribute.StringSlice("aliases", aliasesAsStrings))
-	span.SetAttributes(attribute.StringSlice("aliases", aliasesAsStrings))
+	t.Span.SetAttributes(attribute.StringSlice("msmtpd.aliases", aliasesAsStrings))
+	span.SetAttributes(attribute.StringSlice("msmtpd.aliases", aliasesAsStrings))
 	t.reply(250, "It seems i can handle delivery for this recipient, i'll do my best!")
 	if len(t.RcptTo) == 1 { // too many recipients should not give too many love for transaction
 		t.Love(commandExecutedProperly)

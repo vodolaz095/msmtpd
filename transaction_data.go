@@ -33,7 +33,7 @@ var uniqueHeaders = []string{
 }
 
 func (t *Transaction) handleDATA(cmd command) {
-	ctx, span := t.server.Tracer.Start(t.Context(), "handle_data",
+	ctx, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_data",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -97,8 +97,8 @@ func (t *Transaction) handleDATA(cmd command) {
 			}
 			t.AddReceivedLine() // will be added as first one
 			t.LogDebug("Parsing message body with size %v...", data.Len())
-			t.Span.SetAttributes(attribute.Int("size", data.Len()))
-			span.SetAttributes(attribute.Int("size", data.Len()))
+			t.Span.SetAttributes(attribute.Int("msmtpd.body.size", data.Len()))
+			span.SetAttributes(attribute.Int("msmtpd.body.size", data.Len()))
 			t.Parsed, checkErr = mail.ReadMessage(bytes.NewReader(t.Body))
 			if checkErr != nil {
 				t.LogWarn("%s : while parsing message body", checkErr)
@@ -171,8 +171,8 @@ func (t *Transaction) handleDATA(cmd command) {
 				} else {
 					subject = decoded
 					t.LogInfo("Subject: %s", subject)
-					t.Span.SetAttributes(attribute.String("subject", subject))
-					span.SetAttributes(attribute.String("subject", subject))
+					t.Span.SetAttributes(attribute.String("msmtpd.body.subject", subject))
+					span.SetAttributes(attribute.String("msmtpd.body.subject", subject))
 					t.SetFact(SubjectFact, subject)
 				}
 			}
