@@ -107,9 +107,7 @@ func main() {
 			// this checker silently adds boss email where hidden
 			// copies of messages are send using Transaction.Aliases
 			func(_ context.Context, tr *msmtpd.Transaction) error {
-				for i := range tr.RcptTo {
-					tr.Aliases = append(tr.Aliases, tr.RcptTo[i])
-				}
+				tr.Aliases = append(tr.Aliases, tr.RcptTo...)
 				tr.Aliases = append(tr.Aliases, mail.Address{
 					Name:    "Big Brother",
 					Address: "big.brother@example.org",

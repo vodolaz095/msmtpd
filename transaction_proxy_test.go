@@ -7,8 +7,6 @@ import (
 	"net/smtp"
 	"strings"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestProxyNotEnabled(t *testing.T) {
@@ -23,7 +21,7 @@ func TestProxyNotEnabled(t *testing.T) {
 	}
 
 	where := strings.Split(addr, ":")
-	err = internal.DoCommand(c.Text, 550, "PROXY TCP4 8.8.8.8 %s 443 %s", where[0], where[1])
+	err = DoCommand(c.Text, 550, "PROXY TCP4 8.8.8.8 %s 443 %s", where[0], where[1])
 	if err != nil {
 		t.Errorf("sending proxy command enabled from the box - %s", err)
 	}

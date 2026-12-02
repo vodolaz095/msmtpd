@@ -118,7 +118,7 @@ func (t *Transaction) Context() context.Context {
 func (t *Transaction) SetFact(name, value string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.Span.SetAttributes(attribute.String(name, value))
+	t.Span.SetAttributes(attribute.String("msmtpd.fact."+name, value))
 	t.facts[name] = value
 }
 
@@ -137,12 +137,12 @@ func (t *Transaction) Incr(key string, delta float64) (newVal float64) {
 		newVal = old + delta
 		t.counters[key] = newVal
 		t.LogTrace("Incrementing %s by %v from %v to %v", key, delta, old, newVal)
-		t.Span.SetAttributes(attribute.Float64(key, newVal))
+		t.Span.SetAttributes(attribute.Float64("msmtpd.counter."+key, newVal))
 		return newVal
 	}
 	t.counters[key] = delta
 	t.LogTrace("Setting counter %s to %v", key, delta)
-	t.Span.SetAttributes(attribute.Float64(key, delta))
+	t.Span.SetAttributes(attribute.Float64("msmtpd.counter."+key, delta))
 	return t.counters[key]
 }
 
@@ -156,7 +156,7 @@ func (t *Transaction) GetCounter(key string) (val float64, found bool) {
 func (t *Transaction) SetFlag(name string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.Span.SetAttributes(attribute.Bool(name, true))
+	t.Span.SetAttributes(attribute.Bool("msmtpd.flag."+name, true))
 	t.flags[name] = true
 }
 

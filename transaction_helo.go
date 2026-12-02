@@ -9,7 +9,7 @@ import (
 )
 
 func (t *Transaction) handleHELO(cmd command) {
-	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "handle_helo",
+	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_helo",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -35,9 +35,9 @@ func (t *Transaction) handleHELO(cmd command) {
 	t.LogDebug("HELO <%s> is received...", cmd.fields[1])
 	t.HeloName = cmd.fields[1]
 	t.Protocol = SMTP
-	t.Span.SetAttributes(attribute.String("helo", t.HeloName))
+	t.Span.SetAttributes(attribute.String("msmtpd.helo", t.HeloName))
 	t.Span.SetAttributes(semconv.NetworkProtocolName("smtp"))
-	span.SetAttributes(attribute.String("helo", t.HeloName))
+	span.SetAttributes(attribute.String("msmtpd.helo", t.HeloName))
 	span.SetAttributes(semconv.NetworkProtocolName("smtp"))
 	for k := range t.server.HeloCheckers {
 		err = t.server.HeloCheckers[k](ctxWithTracer, t)
@@ -97,9 +97,9 @@ func (t *Transaction) handleEHLO(cmd command) {
 	t.LogDebug("EHLO <%s> is received...", cmd.fields[1])
 	t.HeloName = cmd.fields[1]
 	t.Protocol = ESMTP
-	t.Span.SetAttributes(attribute.String("ehlo", t.HeloName))
+	t.Span.SetAttributes(attribute.String("msmtpd.ehlo", t.HeloName))
 	t.Span.SetAttributes(semconv.NetworkProtocolName("esmtp"))
-	span.SetAttributes(attribute.String("ehlo", t.HeloName))
+	span.SetAttributes(attribute.String("msmtpd.ehlo", t.HeloName))
 	span.SetAttributes(semconv.NetworkProtocolName("esmtp"))
 	for k := range t.server.HeloCheckers {
 		err = t.server.HeloCheckers[k](ctxWithTracer, t)

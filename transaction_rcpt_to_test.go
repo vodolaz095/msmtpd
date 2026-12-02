@@ -6,8 +6,6 @@ import (
 	"net/mail"
 	"net/smtp"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestRecipientCheck(t *testing.T) {
@@ -87,11 +85,11 @@ func TestMalformedRcpt(t *testing.T) {
 	if err = c.Mail("sender@example.org"); err != nil {
 		t.Errorf("Mail failed: %v", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "RCPT")
+	err = DoCommand(c.Text, 502, "RCPT")
 	if err != nil {
 		t.Errorf("%s : while making malformed rcpt to", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "RCPT FOR")
+	err = DoCommand(c.Text, 502, "RCPT FOR")
 	if err != nil {
 		t.Errorf("%s : while making malformed rcpt to", err)
 	}

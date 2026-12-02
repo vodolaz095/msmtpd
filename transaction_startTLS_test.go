@@ -6,8 +6,6 @@ import (
 	"net/smtp"
 	"strings"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestSTARTTLS(t *testing.T) {
@@ -26,10 +24,10 @@ func TestSTARTTLS(t *testing.T) {
 	if err = c.Mail("sender@example.org"); err == nil {
 		t.Error("Mail worked before TLS with ForceTLS")
 	}
-	if err = internal.DoCommand(c.Text, 220, "STARTTLS"); err != nil {
+	if err = DoCommand(c.Text, 220, "STARTTLS"); err != nil {
 		t.Errorf("STARTTLS failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "foobar"); err == nil {
+	if err = DoCommand(c.Text, 250, "foobar"); err == nil {
 		t.Error("STARTTLS didn't fail with invalid handshake")
 	}
 	if err = c.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
@@ -63,7 +61,7 @@ func TestSTARTTLS(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}

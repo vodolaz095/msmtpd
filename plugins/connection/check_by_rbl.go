@@ -42,7 +42,6 @@ func CheckByReverseIPBlacklists(tolerance uint32, lists []string) msmtpd.Connect
 				case "127.0.0.2", "127.0.0.3", "127.0.0.4":
 					tr.LogDebug("%s is listed in %s", ip, lists[j])
 					atomic.AddUint32(&listed, 1)
-					break
 				default:
 					tr.LogDebug("%s is not listed in %s", ip, lists[j])
 				}

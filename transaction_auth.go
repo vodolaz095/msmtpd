@@ -11,11 +11,10 @@ import (
 )
 
 func (t *Transaction) handleAUTH(cmd command) {
-	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "handle_auth",
+	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_auth",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
-		trace.WithAttributes(attribute.String("cmd.action", cmd.action)),
-
-		// prevent password leak
+		trace.WithAttributes(attribute.String("msmtpd.cmd.action", cmd.action)),
+		// prevent password leak, so do not record arguments
 		//trace.WithAttributes(attribute.StringSlice("cmd.params", cmd.params)),
 		//trace.WithAttributes(attribute.String("line", cmd.line)),
 		//trace.WithAttributes(attribute.StringSlice("arguments", cmd.fields)),
@@ -45,8 +44,8 @@ func (t *Transaction) handleAUTH(cmd command) {
 		return
 	}
 	mechanism = strings.ToUpper(cmd.fields[1])
-	span.SetAttributes(attribute.String("mechanism", mechanism))
-	t.Span.SetAttributes(attribute.String("mechanism", mechanism))
+	span.SetAttributes(attribute.String("msmtpd.auth.mechanism", mechanism))
+	t.Span.SetAttributes(attribute.String("msmtpd.auth.mechanism", mechanism))
 	switch mechanism {
 	case "PLAIN":
 		auth := ""
@@ -122,8 +121,8 @@ func (t *Transaction) handleAUTH(cmd command) {
 	// Haraka plugin to prevent credential leaks
 	// https://haraka.github.io/plugins/prevent_credential_leaks
 	t.Span.SetAttributes(semconv.UserName(username))
-	t.Span.SetAttributes(attribute.String("user.password", mask(password)))
+	t.Span.SetAttributes(attribute.String("msmtpd.auth.password", mask(password)))
 	span.SetAttributes(semconv.UserName(username))
-	span.SetAttributes(attribute.String("user.password", mask(password)))
+	span.SetAttributes(attribute.String("msmtpd.auth.password", mask(password)))
 	t.reply(235, "OK, you are now authenticated")
 }

@@ -10,7 +10,7 @@ import (
 )
 
 func (t *Transaction) handleXCLIENT(cmd command) {
-	_, span := t.server.Tracer.Start(t.Context(), "handle_xclient",
+	_, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_xclient",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -31,7 +31,7 @@ func (t *Transaction) handleXCLIENT(cmd command) {
 		newAddr                  net.IP
 		newTCPPort               uint64
 	)
-	t.Span.SetAttributes(attribute.String("XCLIENT", cmd.line))
+	t.Span.SetAttributes(attribute.String("msmtpd.xclient", cmd.line))
 	for _, item := range cmd.fields[1:] {
 		parts := strings.Split(item, "=")
 		if len(parts) != 2 {

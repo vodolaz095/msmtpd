@@ -13,7 +13,7 @@ import (
 // Example:  `PROXY TCP4 8.8.8.8 127.0.0.1 443 25`
 
 func (t *Transaction) handlePROXY(cmd command) {
-	_, span := t.server.Tracer.Start(t.Context(), "handle_proxy",
+	_, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_proxy",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
@@ -68,6 +68,6 @@ func (t *Transaction) handlePROXY(cmd command) {
 		tcpAddr.IP, tcpAddr.Port,
 	)
 	t.Addr = tcpAddr
-	t.Span.SetAttributes(attribute.String("PROXY", cmd.line))
+	t.Span.SetAttributes(attribute.String("msmtpd.proxy", cmd.line))
 	t.welcome()
 }

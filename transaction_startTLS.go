@@ -5,13 +5,13 @@ import (
 	"crypto/tls"
 	"time"
 
-	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
+	semconv "go.opentelemetry.io/otel/semconv/v1.37.0"
 	"go.opentelemetry.io/otel/trace"
 )
 
 func (t *Transaction) handleSTARTTLS(cmd command) {
-	_, span := t.server.Tracer.Start(t.Context(), "handle_start_tls",
+	_, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_start_tls",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	defer span.End()
@@ -35,11 +35,12 @@ func (t *Transaction) handleSTARTTLS(cmd command) {
 		t.LogError(err, "couldn't perform handshake")
 		span.SetStatus(codes.Error, err.Error())
 		span.RecordError(err)
+		t.Span.SetAttributes(semconv.TLSEstablished(false))
 		t.reply(550, "TLS Handshake error")
 		return
 	}
 	t.LogInfo("Connection is encrypted via StartTLS!")
-	t.Span.SetAttributes(attribute.Bool("encrypted", true))
+	t.Span.SetAttributes(semconv.TLSEstablished(true))
 	// Reset envelope as a new EHLO/HELO is required after STARTTLS
 	t.reset()
 	// Reset deadlines on the underlying connection before I replace it

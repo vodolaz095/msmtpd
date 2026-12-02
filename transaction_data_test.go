@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestMaxMessageSize(t *testing.T) {
@@ -33,7 +31,7 @@ func TestMaxMessageSize(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -96,7 +94,7 @@ func TestDataHandler(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -132,7 +130,7 @@ func TestRejectHandler(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -219,7 +217,7 @@ func TestWrongOrderForData(t *testing.T) {
 	if err != nil {
 		t.Errorf("%s : while sending Data", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("somebody@example.org", "bill.gates@microsoft.com"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("somebody@example.org", "bill.gates@microsoft.com"))
 	if err != nil {
 		t.Errorf("%s : while sending message body", err)
 	}
@@ -264,7 +262,7 @@ func TestRejectByDataChecker(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -312,7 +310,7 @@ func TestEnvelopeReceived(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -370,7 +368,7 @@ func TestAddExtraHeader(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -431,7 +429,7 @@ func TestTwoExtraHeadersMakeMessageParsable(t *testing.T) {
 		t.Errorf("Data failed: %v", err)
 	}
 
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -775,7 +773,7 @@ func TestInterruptedDATA(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}

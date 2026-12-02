@@ -9,11 +9,9 @@ package main
 import (
 	"context"
 	"crypto/tls"
-	"fmt"
 	"log"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 	"github.com/vodolaz095/msmtpd/plugins/dovecot"
 	"github.com/vodolaz095/msmtpd/plugins/procrastinator"
 	"go.opentelemetry.io/otel"
@@ -41,7 +39,7 @@ func main() {
 		Timeout:                0,
 	}
 	// make TLS config never be used for production
-	tlsConfig, err := internal.MakeTLSForLocalhost()
+	tlsConfig, err := msmtpd.MakeTLSForLocalhost()
 	if err != nil {
 		log.Fatalf("%s : while making TLS config for localhost", err)
 	}
@@ -92,7 +90,7 @@ func main() {
 					tr.Username, tr.MailFrom.Address)
 				return msmtpd.ErrorSMTP{
 					Code:    535,
-					Message: fmt.Sprintf("You are not allowed to send email as different user"),
+					Message: "You are not allowed to send email as different user",
 				}
 			},
 		},
@@ -114,7 +112,7 @@ func main() {
 				if froms[0].Address != tr.MailFrom.Address {
 					return msmtpd.ErrorSMTP{
 						Code:    535,
-						Message: fmt.Sprintf("You are not allowed to send email as different user"),
+						Message: "You are not allowed to send email as different user",
 					}
 				}
 				return nil

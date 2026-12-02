@@ -187,7 +187,7 @@ func (srv *Server) startTransaction(c net.Conn) (t *Transaction) {
 	srv.lastTransactionStartedAt = now
 	ctx, cancel := context.WithCancel(srv.Context)
 	remoteAddr := c.RemoteAddr().(*net.TCPAddr)
-	ctxWithTracer, span := srv.Tracer.Start(ctx, "transaction",
+	ctxWithTracer, span := srv.Tracer.Start(ctx, "msmtpd.transaction",
 		trace.WithSpanKind(trace.SpanKindServer), // важно
 		trace.WithAttributes(
 			semconv.OSName(runtime.GOOS),
@@ -229,30 +229,29 @@ func (srv *Server) startTransaction(c net.Conn) (t *Transaction) {
 	// is from tls.Listen()
 	var tlsConn *tls.Conn
 	tlsConn, t.Encrypted = c.(*tls.Conn)
+	span.SetAttributes(semconv.TLSEstablished(false))
 	if t.Encrypted {
-		span.SetAttributes(attribute.Bool("encrypted", true))
-		// run handshake otherwise it's done when we first
-		// read/write and connection state will be invalid
 		err = tlsConn.Handshake()
 		if err != nil {
 			t.LogError(err, "while performing handshake")
 			t.Secured = false
 			t.Hate(tlsHandshakeFailedHate)
-			span.SetAttributes(attribute.Bool("secured", false))
 		} else {
 			t.Secured = true
-			span.SetAttributes(attribute.Bool("secured", true))
 			version, found := TLSVersions[tlsConn.ConnectionState().Version]
 			if found {
 				t.LogInfo("Connection with %s is already encrypted for server `%s` with %s",
 					t.Addr.String(), tlsConn.ConnectionState().ServerName, version,
 				)
+				span.SetAttributes(semconv.TLSProtocolVersion(version),
+					semconv.TLSServerSubject(tlsConn.ConnectionState().ServerName))
 			} else {
 				t.LogWarn("Connection with %s is already encrypted for server `%s` with unknown protocol version %v",
 					t.Addr.String(), tlsConn.ConnectionState().ServerName, tlsConn.ConnectionState().Version,
 				)
 			}
 		}
+		span.SetAttributes(semconv.TLSEstablished(t.Secured))
 		state := tlsConn.ConnectionState()
 		t.TLS = &state
 	}
@@ -272,7 +271,7 @@ func (srv *Server) startTransaction(c net.Conn) (t *Transaction) {
 				remoteAddr, ptrs,
 			)
 			t.PTRs = ptrs
-			span.SetAttributes(attribute.StringSlice("ptr", ptrs))
+			span.SetAttributes(attribute.StringSlice("msmtpd.PTRs", ptrs))
 		}
 	} else {
 		t.LogDebug("PTR resolution disabled")

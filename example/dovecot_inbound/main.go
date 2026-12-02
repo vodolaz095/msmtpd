@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 	"github.com/vodolaz095/msmtpd/plugins/data"
 	"github.com/vodolaz095/msmtpd/plugins/dovecot"
 	"github.com/vodolaz095/msmtpd/plugins/helo"
@@ -43,7 +42,7 @@ func main() {
 		Timeout:                0,
 	}
 	// make TLS config never be used for production
-	tlsConfig, err := internal.MakeTLSForLocalhost()
+	tlsConfig, err := msmtpd.MakeTLSForLocalhost()
 	if err != nil {
 		log.Fatalf("%s : while making TLS config for localhost", err)
 	}

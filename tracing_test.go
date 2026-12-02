@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vodolaz095/msmtpd/internal"
-
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/jaeger"
@@ -87,7 +85,7 @@ func TestTracingSuccess(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -103,7 +101,7 @@ func TestTracingSuccess(t *testing.T) {
 	if err == nil {
 		t.Error("Unexpected support for VRFY")
 	}
-	if err = internal.DoCommand(c.Text, 250, "NOOP"); err != nil {
+	if err = DoCommand(c.Text, 250, "NOOP"); err != nil {
 		t.Errorf("NOOP failed: %v", err)
 	}
 	if err = c.Quit(); err != nil {
@@ -190,7 +188,7 @@ func TestTracingError(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -206,7 +204,7 @@ func TestTracingError(t *testing.T) {
 	if err == nil {
 		t.Error("Unexpected support for VRFY")
 	}
-	if err = internal.DoCommand(c.Text, 250, "NOOP"); err != nil {
+	if err = DoCommand(c.Text, 250, "NOOP"); err != nil {
 		t.Errorf("NOOP failed: %v", err)
 	}
 	if err = c.Quit(); err != nil {

@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestAddHeader(t *testing.T) {
@@ -59,9 +58,12 @@ func TestAddHeader(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("scuba@vodolaz095.ru", "scuba@vodolaz095.ru"))
+	_, err = fmt.Fprint(wc, msmtpd.MakeTestMessage("scuba@vodolaz095.ru", "scuba@vodolaz095.ru"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
 	err = wc.Close()
+	if err != nil {
+		t.Errorf("Data body failed: %v", err)
+	}
 }
