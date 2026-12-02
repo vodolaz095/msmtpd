@@ -89,7 +89,7 @@ func TestProcrastinator(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -103,7 +103,7 @@ func TestProcrastinator(t *testing.T) {
 	if err != nil {
 		t.Errorf("Reset failed: %v", err)
 	}
-	if time.Now().Sub(startedAt) < 6*time.Second {
+	if time.Since(startedAt) < 6*time.Second {
 		t.Errorf("too fast")
 	}
 }

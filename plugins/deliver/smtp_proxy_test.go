@@ -23,7 +23,7 @@ func TestDeliverViaSMTPProxy(t *testing.T) {
 		t.Skipf("environment variable TEST_PROXY_SERVER is not set")
 	}
 
-	validMessage := MakeTestMessage(testProxySender, testProxyRecipient)
+	validMessage := msmtpd.MakeTestMessage(testProxySender, testProxyRecipient)
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataHandlers: []msmtpd.DataHandler{
 			ViaSMTPProxy(SMTPProxyOptions{

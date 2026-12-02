@@ -100,7 +100,7 @@ func TestDovecot_Authenticate(t *testing.T) {
 }
 
 func TestDovecot_DeliverRcptTo(t *testing.T) {
-	validMessage := MakeTestMessage("somebody@example.org", rcptTo)
+	validMessage := msmtpd.MakeTestMessage("somebody@example.org", rcptTo)
 	if rcptTo == "" {
 		t.Skipf("skipping, because environment variable DOVECOT_RCPT_TO is not set")
 	}
@@ -127,7 +127,7 @@ func TestDovecot_DeliverRcptTo(t *testing.T) {
 }
 
 func TestDovecot_DeliverAliases(t *testing.T) {
-	validMessage := MakeTestMessage("somebody@example.org", rcptTo)
+	validMessage := msmtpd.MakeTestMessage("somebody@example.org", rcptTo)
 	if rcptTo == "" {
 		t.Skipf("skipping, because environment variable DOVECOT_RCPT_TO is not set")
 	}
@@ -169,7 +169,7 @@ func TestDovecotIntegration(t *testing.T) {
 		LmtpSocket:             DefaultLMTPSocketPath,
 		Timeout:                5 * time.Second,
 	}
-	validMessage := MakeTestMessage("sender@example.org", rcptTo)
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", rcptTo)
 	addr, closer := msmtpd.RunTestServerWithTLS(t, &msmtpd.Server{
 		Hostname:      "localhost", // required for authentication
 		ForceTLS:      true,

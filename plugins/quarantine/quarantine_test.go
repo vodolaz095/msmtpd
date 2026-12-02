@@ -16,7 +16,7 @@ func TestQuarantine(t *testing.T) {
 	dir := filepath.Join(os.TempDir(), "msmptd")
 	var tID string
 	var createdAt time.Time
-	validMessage := MakeTestMessage("scuba@vodolaz095.ru", "scuba@vodolaz095.ru")
+	validMessage := msmtpd.MakeTestMessage("scuba@vodolaz095.ru", "scuba@vodolaz095.ru")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			func(_ context.Context, tr *msmtpd.Transaction) error {

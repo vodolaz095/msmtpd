@@ -22,7 +22,7 @@ func TestCheckPyRealRSPAMD(t *testing.T) {
 		t.Skipf("Connection string to real RSPAMD is missing")
 	}
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -86,7 +86,7 @@ func TestCheckPyMockRSPAMDFail(t *testing.T) {
 		httpmock.NewStringResponder(200, "pong\r\n"))
 	// no reply for checker endpoint
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -167,7 +167,7 @@ func TestCheckPyMockRSPAMDActionNoop(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -244,7 +244,7 @@ func TestCheckPyMockRSPAMDActionGreylist(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -332,7 +332,7 @@ func TestCheckPyMockRSPAMDActionAddHeader(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -412,7 +412,7 @@ func TestCheckPyMockRSPAMDActionSoftReject(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -493,7 +493,7 @@ func TestCheckPyMockRSPAMDActionHardReject(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{
@@ -575,7 +575,7 @@ func TestCheckPyMockRSPAMDActionRewriteSubject(t *testing.T) {
 	httpmock.RegisterResponder(http.MethodGet, DefaultAddress+"ping",
 		httpmock.NewStringResponder(200, "pong\r\n"))
 
-	validMessage := MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
+	validMessage := msmtpd.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net")
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataCheckers: []msmtpd.DataChecker{
 			DataChecker(Opts{

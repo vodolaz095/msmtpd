@@ -16,7 +16,7 @@ func TestViaLocalMailTransferProtocol(t *testing.T) {
 	if testLMTPRecipient == "" {
 		t.Skipf("TEST_LMTP_RECIPIENT is not set")
 	}
-	validMessage := MakeTestMessage("something@localhost", testLMTPRecipient)
+	validMessage := msmtpd.MakeTestMessage("something@localhost", testLMTPRecipient)
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataHandlers: []msmtpd.DataHandler{
 			ViaLocalMailTransferProtocol(LMTPOptions{
