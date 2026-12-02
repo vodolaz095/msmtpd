@@ -1,6 +1,8 @@
 package msmtpd
 
-import "crypto/tls"
+import (
+	"crypto/tls"
+)
 
 // localhostCert is certificate for localhost
 var localhostCert = []byte(`-----BEGIN CERTIFICATE-----
@@ -90,8 +92,10 @@ TXU5YrNA8ao1B6CFdyjmLzoY2C9d9SDQTXMX8f8f3GUo9gZ0IzSIFVGFpsKBU0QM
 hBgHM6A0WJC9MO3aAKRBcp48y6DXNA==
 -----END PRIVATE KEY-----`)
 
-// makeTLSForLocalhost makes TLS config for localhost, do not use
-func makeTLSForLocalhost() (cfg *tls.Config, err error) {
+// MakeTLSForLocalhost makes TLS config for localhost, do not use it in production!
+// It uses hardcoded key and certificate published on github!
+// Deprecated: use a real certificate or openssl to generate self signed cert at least.
+func MakeTLSForLocalhost() (cfg *tls.Config, err error) {
 	cert, err := tls.X509KeyPair(localhostCert, localhostKey)
 	if err != nil {
 		return

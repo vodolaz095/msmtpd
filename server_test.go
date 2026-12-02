@@ -9,8 +9,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestSMTP(t *testing.T) {
@@ -45,7 +43,7 @@ func TestSMTP(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}
@@ -63,7 +61,7 @@ func TestSMTP(t *testing.T) {
 		t.Error("Unexpected support for VRFY")
 	}
 
-	if err = internal.DoCommand(c.Text, 250, "NOOP"); err != nil {
+	if err = DoCommand(c.Text, 250, "NOOP"); err != nil {
 		t.Errorf("NOOP failed: %v", err)
 	}
 
@@ -236,7 +234,7 @@ func TestCloseHandlers(t *testing.T) {
 }
 
 func TestTLSListener(t *testing.T) {
-	cert, err := tls.X509KeyPair(internal.LocalhostCert, internal.LocalhostKey)
+	cert, err := tls.X509KeyPair(localhostCert, localhostKey)
 	if err != nil {
 		t.Errorf("Cert load failed: %v", err)
 	}
@@ -273,10 +271,10 @@ func TestTLSListener(t *testing.T) {
 	if err = c.Hello("localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "AUTH PLAIN"); err != nil {
+	if err = DoCommand(c.Text, 334, "AUTH PLAIN"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 235, "Zm9vAGJhcgBxdXV4"); err != nil {
+	if err = DoCommand(c.Text, 235, "Zm9vAGJhcgBxdXV4"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
 	if err = c.Quit(); err != nil {

@@ -4,8 +4,6 @@ import (
 	"context"
 	"net/smtp"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestHELOCheck(t *testing.T) {
@@ -41,16 +39,16 @@ func TestHELO(t *testing.T) {
 	if err != nil {
 		t.Errorf("Dial failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "MAIL FROM:<test@example.org>"); err != nil {
+	if err = DoCommand(c.Text, 502, "MAIL FROM:<test@example.org>"); err != nil {
 		t.Errorf("MAIL before HELO didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "HELO localhost"); err != nil {
+	if err = DoCommand(c.Text, 250, "HELO localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "MAIL FROM:<test@example.org>"); err != nil {
+	if err = DoCommand(c.Text, 250, "MAIL FROM:<test@example.org>"); err != nil {
 		t.Errorf("MAIL after HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "HELO localhost"); err != nil {
+	if err = DoCommand(c.Text, 250, "HELO localhost"); err != nil {
 		t.Errorf("double HELO failed: %v", err)
 	}
 	if err = c.Quit(); err != nil {

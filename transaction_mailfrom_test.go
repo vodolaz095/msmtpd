@@ -6,8 +6,6 @@ import (
 	"net/smtp"
 	"strings"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestLongLineInMailFrom(t *testing.T) {
@@ -32,10 +30,10 @@ func TestNoBracketsSender(t *testing.T) {
 	if err != nil {
 		t.Errorf("Dial failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "HELO localhost"); err != nil {
+	if err = DoCommand(c.Text, 250, "HELO localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "MAIL FROM:test@example.org"); err != nil {
+	if err = DoCommand(c.Text, 250, "MAIL FROM:test@example.org"); err != nil {
 		t.Errorf("MAIL without brackets failed: %v", err)
 	}
 	if err = c.Quit(); err != nil {
@@ -66,10 +64,10 @@ func TestNullSender(t *testing.T) {
 	if err != nil {
 		t.Errorf("Dial failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "HELO localhost"); err != nil {
+	if err = DoCommand(c.Text, 250, "HELO localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "MAIL FROM:<>"); err != nil {
+	if err = DoCommand(c.Text, 250, "MAIL FROM:<>"); err != nil {
 		t.Errorf("MAIL with null sender failed: %v", err)
 	}
 	if err = c.Quit(); err != nil {
@@ -120,11 +118,11 @@ func TestMailFromWithExtraSpace(t *testing.T) {
 	if err = c.Hello("localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "MAIL")
+	err = DoCommand(c.Text, 502, "MAIL")
 	if err != nil {
 		t.Errorf("%s : while sending malformed command", err)
 	}
-	if err = internal.DoCommand(c.Text, 250, "MAIL FROM: <test@example.org>"); err != nil {
+	if err = DoCommand(c.Text, 250, "MAIL FROM: <test@example.org>"); err != nil {
 		t.Errorf("MAIL FROM failed with extra whitespace: %v", err)
 	}
 	if err = c.Quit(); err != nil {

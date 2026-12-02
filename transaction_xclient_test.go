@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"net/smtp"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestXCLIENTNotEnabled(t *testing.T) {
@@ -21,7 +19,7 @@ func TestXCLIENTNotEnabled(t *testing.T) {
 	if supported, _ := c.Extension("XCLIENT"); supported {
 		t.Error("XCLIENT is supported from the box???")
 	}
-	err = internal.DoCommand(c.Text, 550, "XCLIENT NAME=ignored ADDR=42.42.42.42 PORT=4242 PROTO=SMTP HELO=new.example.net LOGIN=newusername")
+	err = DoCommand(c.Text, 550, "XCLIENT NAME=ignored ADDR=42.42.42.42 PORT=4242 PROTO=SMTP HELO=new.example.net LOGIN=newusername")
 	if err != nil {
 		t.Errorf("XCLIENT failed: %v", err)
 	}
@@ -60,15 +58,15 @@ func TestXCLIENTSuccess(t *testing.T) {
 	if supported, _ := c.Extension("XCLIENT"); !supported {
 		t.Error("XCLIENT not supported")
 	}
-	err = internal.DoCommand(c.Text, 502, "XCLIENT")
+	err = DoCommand(c.Text, 502, "XCLIENT")
 	if err != nil {
 		t.Errorf("XCLIENT failed: %v", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "XCLIENT SOMETHING")
+	err = DoCommand(c.Text, 502, "XCLIENT SOMETHING")
 	if err != nil {
 		t.Errorf("XCLIENT failed: %v", err)
 	}
-	err = internal.DoCommand(c.Text, 220, "XCLIENT NAME=ignored ADDR=42.42.42.42 PORT=4242 PROTO=SMTP HELO=new.example.net LOGIN=newusername")
+	err = DoCommand(c.Text, 220, "XCLIENT NAME=ignored ADDR=42.42.42.42 PORT=4242 PROTO=SMTP HELO=new.example.net LOGIN=newusername")
 	if err != nil {
 		t.Errorf("XCLIENT failed: %v", err)
 	}
@@ -85,7 +83,7 @@ func TestXCLIENTSuccess(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org",
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org",
 		"recipient@example.net", "recipient2@example.net",
 	))
 	if err != nil {

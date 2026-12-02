@@ -4,8 +4,6 @@ import (
 	"crypto/tls"
 	"net/smtp"
 	"testing"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestAuthRejection(t *testing.T) {
@@ -21,11 +19,11 @@ func TestAuthRejection(t *testing.T) {
 	if err = c.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
 		t.Errorf("STARTTLS failed: %v", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "AUTH")
+	err = DoCommand(c.Text, 502, "AUTH")
 	if err != nil {
 		t.Errorf("%s : while making empty auth", err)
 	}
-	err = internal.DoCommand(c.Text, 502, "AUTH SOMETHING")
+	err = DoCommand(c.Text, 502, "AUTH SOMETHING")
 	if err != nil {
 		t.Errorf("%s : while making malformed auth", err)
 	}
@@ -112,28 +110,28 @@ func TestLOGINAuth(t *testing.T) {
 	if err = c.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
 		t.Errorf("STARTTLS failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
+	if err = DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "foo"); err != nil {
+	if err = DoCommand(c.Text, 502, "foo"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
+	if err = DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "Zm9v"); err != nil {
+	if err = DoCommand(c.Text, 334, "Zm9v"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "foo"); err != nil {
+	if err = DoCommand(c.Text, 502, "foo"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
+	if err = DoCommand(c.Text, 334, "AUTH LOGIN"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "Zm9v"); err != nil {
+	if err = DoCommand(c.Text, 334, "Zm9v"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 235, "Zm9v"); err != nil {
+	if err = DoCommand(c.Text, 235, "Zm9v"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
 	if err = c.Quit(); err != nil {
@@ -142,7 +140,7 @@ func TestLOGINAuth(t *testing.T) {
 }
 
 func TestAuthenticationErrors(t *testing.T) {
-	cert, err := tls.X509KeyPair(internal.LocalhostCert, internal.LocalhostKey)
+	cert, err := tls.X509KeyPair(localhostCert, localhostKey)
 	if err != nil {
 		t.Errorf("Cert load failed: %v", err)
 	}
@@ -155,19 +153,19 @@ func TestAuthenticationErrors(t *testing.T) {
 	if err != nil {
 		t.Errorf("Dial failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
+	if err = DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
 	if err = c.Hello("localhost"); err != nil {
 		t.Errorf("HELO failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
+	if err = DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
 	if err = c.Mail("sender@example.org"); err == nil {
 		t.Errorf("MAIL didn't fail")
 	}
-	if err = internal.DoCommand(c.Text, 502, "STARTTLS"); err != nil {
+	if err = DoCommand(c.Text, 502, "STARTTLS"); err != nil {
 		t.Errorf("STARTTLS didn't fail: %v", err)
 	}
 	server.TLSConfig = &tls.Config{
@@ -176,19 +174,19 @@ func TestAuthenticationErrors(t *testing.T) {
 	if err = c.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
 		t.Errorf("STARTTLS failed: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "AUTH UNKNOWN"); err != nil {
+	if err = DoCommand(c.Text, 502, "AUTH UNKNOWN"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
+	if err = DoCommand(c.Text, 502, "AUTH PLAIN foobar"); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 502, "AUTH PLAIN Zm9vAGJhcg=="); err != nil {
+	if err = DoCommand(c.Text, 502, "AUTH PLAIN Zm9vAGJhcg=="); err != nil {
 		t.Errorf("AUTH didn't fail: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 334, "AUTH PLAIN"); err != nil {
+	if err = DoCommand(c.Text, 334, "AUTH PLAIN"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
-	if err = internal.DoCommand(c.Text, 235, "Zm9vAGJhcgBxdXV4"); err != nil {
+	if err = DoCommand(c.Text, 235, "Zm9vAGJhcgBxdXV4"); err != nil {
 		t.Errorf("AUTH didn't work: %v", err)
 	}
 	if err = c.Mail("sender@example.org"); err != nil {

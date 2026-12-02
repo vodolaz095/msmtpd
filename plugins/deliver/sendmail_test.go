@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 var sendMailRecipient string
@@ -18,7 +17,7 @@ func TestViaSendmail(t *testing.T) {
 		t.Skipf("TEST_SENDMAIL_RECIPIENT is not set")
 	}
 
-	validMessage := internal.MakeTestMessage("something@localhost", sendMailRecipient)
+	validMessage := MakeTestMessage("something@localhost", sendMailRecipient)
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataHandlers: []msmtpd.DataHandler{
 			ViaSendmail(&SendmailOptions{

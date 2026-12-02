@@ -8,12 +8,10 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 func TestStartWithTLS_OK(t *testing.T) {
-	cfg, err := internal.MakeTLSForLocalhost()
+	cfg, err := MakeTLSForLocalhost()
 	if err != nil {
 		t.Fatalf("%s : while loading test certs for localhost", err)
 	}
@@ -76,7 +74,7 @@ func TestStartWithTLS_OK(t *testing.T) {
 }
 
 func TestStartWithTLS_SNI_fail(t *testing.T) {
-	cfg, err := internal.MakeTLSForLocalhost()
+	cfg, err := MakeTLSForLocalhost()
 	if err != nil {
 		t.Fatalf("%s : while loading test certs for localhost", err)
 	}
@@ -117,7 +115,7 @@ func TestStartWithTLS_SNI_fail(t *testing.T) {
 }
 
 func TestStartWithTLS_SNI_unsecure(t *testing.T) {
-	cfg, err := internal.MakeTLSForLocalhost()
+	cfg, err := MakeTLSForLocalhost()
 	if err != nil {
 		t.Fatalf("%s : while loading test certs for localhost", err)
 	}

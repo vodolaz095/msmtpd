@@ -11,7 +11,6 @@ import (
 
 	"github.com/redis/go-redis/v9"
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 	redisStorage "github.com/vodolaz095/msmtpd/plugins/karma/storage/redis"
 )
 
@@ -164,7 +163,7 @@ func TestKarmaPluginRedisGood(t *testing.T) {
 	if err != nil {
 		t.Errorf("Data failed: %v", err)
 	}
-	_, err = fmt.Fprint(wc, internal.MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
+	_, err = fmt.Fprint(wc, MakeTestMessage("sender@example.org", "recipient@example.net", "recipient2@example.net"))
 	if err != nil {
 		t.Errorf("Data body failed: %v", err)
 	}

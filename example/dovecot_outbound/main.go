@@ -13,7 +13,6 @@ import (
 	"log"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 	"github.com/vodolaz095/msmtpd/plugins/dovecot"
 	"github.com/vodolaz095/msmtpd/plugins/procrastinator"
 	"go.opentelemetry.io/otel"
@@ -41,7 +40,7 @@ func main() {
 		Timeout:                0,
 	}
 	// make TLS config never be used for production
-	tlsConfig, err := internal.MakeTLSForLocalhost()
+	tlsConfig, err := makeTLSForLocalhost()
 	if err != nil {
 		log.Fatalf("%s : while making TLS config for localhost", err)
 	}

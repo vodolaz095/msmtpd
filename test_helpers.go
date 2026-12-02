@@ -92,7 +92,7 @@ func RunTestServerWithoutTLS(t *testing.T, server *Server) (addr string, closer 
 // RunTestServerWithTLS runs test server for unit tests with TLS support and cert for localhost
 func RunTestServerWithTLS(t *testing.T, server *Server) (addr string, closer func()) {
 	t.Helper()
-	cfg, err := makeTLSForLocalhost()
+	cfg, err := MakeTLSForLocalhost()
 	if err != nil {
 		t.Fatalf("%s : while loading test certs for localhost", err)
 	}

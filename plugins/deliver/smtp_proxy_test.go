@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/vodolaz095/msmtpd"
-	"github.com/vodolaz095/msmtpd/internal"
 )
 
 var testProxyServer, testProxyUsername, testProxyPassword, testProxySender, testProxyRecipient string
@@ -24,7 +23,7 @@ func TestDeliverViaSMTPProxy(t *testing.T) {
 		t.Skipf("environment variable TEST_PROXY_SERVER is not set")
 	}
 
-	validMessage := internal.MakeTestMessage(testProxySender, testProxyRecipient)
+	validMessage := MakeTestMessage(testProxySender, testProxyRecipient)
 	addr, closer := msmtpd.RunTestServerWithoutTLS(t, &msmtpd.Server{
 		DataHandlers: []msmtpd.DataHandler{
 			ViaSMTPProxy(SMTPProxyOptions{
