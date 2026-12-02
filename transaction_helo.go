@@ -71,7 +71,7 @@ func (t *Transaction) extensions() []string {
 }
 
 func (t *Transaction) handleEHLO(cmd command) {
-	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "handle_ehlo",
+	ctxWithTracer, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_ehlo",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
 	)
 	cmd.attachToSpan(span)
