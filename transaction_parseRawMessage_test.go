@@ -440,6 +440,21 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				return buh
 			}(),
 		},
+		{
+			Name:        "malformed date header",
+			ExpectedErr: fmt.Errorf("error parsing date: mail: header could not be parsed"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString("Date: lol\r\n")
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
 	}
 
 	for i := range testCases {
