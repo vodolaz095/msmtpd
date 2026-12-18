@@ -58,8 +58,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
 				Body:      "This is test message send",
 			}),
-			From:          "<sender@example.org>",
-			SubjectPrefix: "Test email send on ",
 		},
 		{
 			Name:        "recipient is missing",
@@ -71,8 +69,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
 				Body:      "This is test message send",
 			}),
-			From:          "<sender@example.org>",
-			SubjectPrefix: "Test email send on ",
 		},
 		{
 			Name:        "from header with multiple addresses",
@@ -85,9 +81,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
 				Body:      "This is test message send",
 			}),
-			From:          "<sender1@example.org>",
-			To:            []string{"<receiver@example.org>"},
-			SubjectPrefix: "Test email send on ",
 		},
 		{
 			Name:        "sender header with multiple addresses",
@@ -101,9 +94,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
 				Body:      "This is test message send",
 			}),
-			From:          "<sender1@example.org>",
-			To:            []string{"<receiver@example.org>"},
-			SubjectPrefix: "Test email send on ",
 		},
 		{
 			Name:        "single CC address",
@@ -131,12 +121,10 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			ExpectedErr: nil,
 			Input: func() *bytes.Buffer {
 				now := time.Now()
-				cc1 := "cc-first@example.org"
-				cc2 := "cc-second@example.org"
 				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
 				buh.WriteString("From: sender@example.org\r\n")
 				buh.WriteString("To: receiver@example.org\r\n")
-				buh.WriteString(fmt.Sprintf("CC: %s, %s\r\n", cc1, cc2))
+				buh.WriteString("CC: cc-first@example.org, cc-second@example.org\r\n")
 				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
 				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
 				buh.WriteString("\r\n")
@@ -163,8 +151,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				buh.WriteString("This is test message send\r\n")
 				return buh
 			}(),
-			From:          "<sender@example.org>",
-			SubjectPrefix: "Test email send on ",
 		},
 		{
 			Name:        "malformed from address",
