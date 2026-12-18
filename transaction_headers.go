@@ -11,16 +11,11 @@ import (
  * Header manipulation
  */
 
-// AddHeader adds header to the Transaction.Parsed, and to the Transaction.Body, so,
-// it should be called before AddReceivedLine, since it adds header to the top
+// AddHeader adds header to the message in transaction
 func (t *Transaction) AddHeader(name, value string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	t.LogDebug("Adding header `%s: %s`", name, value)
-	line := wrap([]byte(fmt.Sprintf("%s: %s\r\n", name, value)))
-	t.Body = append(t.Body, line...)
-	// Move the new newly added header line up front
-	copy(t.Body[len(line):], t.Body[0:len(t.Body)-len(line)])
-	copy(t.Body, line)
-
 	if t.Parsed != nil {
 		// add header to parsed body
 		_, found := t.Parsed.Header[name]
@@ -32,7 +27,28 @@ func (t *Transaction) AddHeader(name, value string) {
 	}
 }
 
+// SetHeader sets header to message in transaction, removing previous header values if present
+func (t *Transaction) SetHeader(name, value string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.LogDebug("Setting header `%s: %s`", name, value)
+	if t.Parsed != nil {
+		t.Parsed.Header[name] = []string{value}
+	}
+}
+
+// RemoveHeader removes header from message in transaction
+func (t *Transaction) RemoveHeader(name string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.LogDebug("Removing header `%s: %s`", name)
+	if t.Parsed != nil {
+		delete(t.Parsed.Header, name)
+	}
+}
+
 // AddReceivedLine prepends a Received header to the Transaction.Body
+// Deprecated
 func (t *Transaction) AddReceivedLine() {
 	tlsDetails := ""
 	if t.TLS != nil {

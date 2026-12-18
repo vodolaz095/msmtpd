@@ -2,8 +2,11 @@ package msmtpd
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"io"
+	"net"
+	"time"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -14,6 +17,41 @@ import (
 func (t *Transaction) Write(ctx context.Context, input io.Writer) (bytesWritten int64, err error) {
 	span := trace.SpanFromContext(ctx)
 	var n int
+
+	tlsDetails := ""
+	if t.TLS != nil {
+		version := "unknown"
+		if val, ok := TLSVersions[t.TLS.Version]; ok {
+			version = val
+		}
+		cipher := tls.CipherSuiteName(t.TLS.CipherSuite)
+		tlsDetails = fmt.Sprintf(
+			"\r\n\t(version=%s cipher=%s);",
+			version,
+			cipher,
+		)
+	}
+	peerIP := ""
+	if addr, ok := t.Addr.(*net.TCPAddr); ok {
+		peerIP = addr.IP.String()
+	}
+	line := wrap([]byte(fmt.Sprintf(
+		"Received: from %s ([%s]) by %s with %s;%s\r\n\t%s\r\n",
+		t.HeloName,
+		peerIP,
+		t.ServerName,
+		t.Protocol,
+		tlsDetails,
+		time.Now().Format(timeFormatForHeaders),
+	)))
+	n, err = input.Write(line)
+	if err != nil {
+		span.SetStatus(codes.Error, err.Error())
+		span.RecordError(err)
+		return 0, fmt.Errorf("error received header: %w", err)
+	}
+	bytesWritten += int64(n)
+
 	for k, v := range t.Parsed.Header {
 		for _, val := range v {
 			n, err = fmt.Fprintf(input, "%s: %s\r\n", k, val)
