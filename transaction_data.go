@@ -67,6 +67,7 @@ func (t *Transaction) handleDATA(cmd command) {
 	}
 	data := bytes.NewBufferString("")
 	reader := textproto.NewReader(t.reader).DotReader()
+	// t.parseRawMessage(ctx, bufio.NewReaderSize(reader, t.server.MaxMessageSize)) // TODO - need to think
 	_, err = io.CopyN(data, reader, int64(t.server.MaxMessageSize))
 	if err != nil {
 		if err == io.EOF {
