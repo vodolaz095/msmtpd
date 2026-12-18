@@ -25,6 +25,11 @@ const (
 	ESMTP Protocol = "ESMTP"
 )
 
+type Header struct {
+	Key   string
+	Value []string
+}
+
 // Transaction used to handle all SMTP protocol interactions with client
 type Transaction struct {
 	// ID is unique transaction identificator
@@ -64,6 +69,23 @@ type Transaction struct {
 	// RcptTo stores addresses for which this message should be delivered as client says via `RCPT TO:`
 	RcptTo []mail.Address
 
+	// Mandatory headers
+	Date time.Time
+	From *mail.Address
+
+	// Standart Headers from parsed message
+	Sender     *mail.Address
+	ReplyTo    string
+	To         []*mail.Address
+	Cc         []*mail.Address
+	Bcc        []*mail.Address
+	MessageID  string
+	InReplyTo  string
+	References string
+	Subject    string
+
+	// Headers stores array of extra headers of parsed message
+	Headers []Header
 	// Body stores unparsed message body
 	Body []byte
 	// Parsed stores parsed message body

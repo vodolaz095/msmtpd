@@ -12,26 +12,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// All messages MUST have a 'Date' and 'From' header and a message may not
-// contain more than one 'Date', 'From', 'Sender', 'Reply-To', 'To', 'Cc', 'Bcc',
-// 'Message-Id', 'In-Reply-To', 'References' or 'Subject' header.
-// (c) RFC 5322
-
-// uniqueHeaders are headers that should not have duplicates according to RFC 5322
-var uniqueHeaders = []string{
-	"Date",
-	"From",
-	"Sender",
-	"Reply-To",
-	"To",
-	"Cc",
-	"Bcc",
-	"Message-Id",
-	"In-Reply-To",
-	"References",
-	"Subject",
-}
-
 func (t *Transaction) handleDATA(cmd command) {
 	ctx, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_data",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно

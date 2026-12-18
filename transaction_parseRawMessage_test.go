@@ -1,0 +1,81 @@
+package msmtpd
+
+import (
+	"bufio"
+	"bytes"
+	"fmt"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"go.opentelemetry.io/otel/trace"
+)
+
+type parseRawMessageTestCase struct {
+	Name          string
+	ExpectedErr   error
+	Input         *bytes.Buffer
+	From          string
+	To            []string
+	SubjectPrefix string
+}
+
+func TestTransactionParseRawMessage(t *testing.T) {
+	testCases := []parseRawMessageTestCase{
+		{
+			Name:          "Basic",
+			ExpectedErr:   nil,
+			Input:         bytes.NewBufferString(MakeTestMessage("sender@example.org", "receiver@example.org")),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:          "two recipients",
+			ExpectedErr:   nil,
+			Input:         bytes.NewBufferString(MakeTestMessage("sender@example.org", "receiver1@example.org", "receiver2@example.org")),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver1@example.org>", "<receiver2@example.org>"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:          "recipient is missing",
+			ExpectedErr:   fmt.Errorf("to header is missing"),
+			Input:         bytes.NewBufferString(MakeTestMessage("sender@example.org")),
+			From:          "<sender@example.org>",
+			To:            []string{},
+			SubjectPrefix: "Test email send on ",
+		},
+	}
+
+	for i := range testCases {
+		t.Run(fmt.Sprintf("Case %v %s", i, testCases[i].Name), func(tt *testing.T) {
+			tr := Transaction{
+				mu:       &sync.Mutex{},
+				Span:     trace.SpanFromContext(tt.Context()),
+				Logger:   &TestLogger{Suite: tt},
+				facts:    make(map[string]string, 0),
+				counters: make(map[string]float64, 0),
+				flags:    make(map[string]bool, 0),
+			}
+			err := tr.parseRawMessage(tt.Context(), bufio.NewReader(testCases[i].Input))
+			if err != nil {
+				if testCases[i].ExpectedErr != nil {
+					assert.Equal(tt, testCases[i].ExpectedErr.Error(), err.Error())
+				} else {
+					tt.Errorf("error executing case %v %s: %s", i, testCases[i].Name, err)
+				}
+				return
+			}
+			assert.Equal(tt, testCases[i].From, tr.From.String(), "wrong sender")
+			assert.Equal(tt, len(testCases[i].To), len(tr.To), "number of recipients does not match")
+			for j := range testCases[i].To {
+				assert.Equal(tt, testCases[i].To[j], tr.To[j].String())
+			}
+			assert.Truef(tt, strings.HasPrefix(tr.Subject, testCases[i].SubjectPrefix),
+				"Subject %q does not start with %q", tr.Subject, testCases[i].SubjectPrefix,
+			)
+		})
+	}
+}
