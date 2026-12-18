@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -520,7 +521,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				facts:    make(map[string]string, 0),
 				counters: make(map[string]float64, 0),
 				flags:    make(map[string]bool, 0),
-				server:   &Server{Context: tt.Context(), MaxMessageSize: 10240},
+				server:   &Server{Context: tt.Context(), MaxMessageSize: 10240, Tracer: otel.Tracer("unit-test")},
 			}
 			err := tr.parseRawMessage(tt.Context(), bufio.NewReader(testCases[i].Input))
 			if err != nil {
