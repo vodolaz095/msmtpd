@@ -38,7 +38,7 @@ func ViaSMTPProxy(opts SMTPProxyOptions) msmtpd.DataHandler {
 			tr.LogInfo("Message was discarded, nothing is send via %s", opts.String())
 			return nil
 		}
-		var i int
+		var i int64
 		var recipientsFound bool
 		dialer := net.Dialer{
 			Resolver: tr.Resolver(),
@@ -139,7 +139,7 @@ func ViaSMTPProxy(opts SMTPProxyOptions) msmtpd.DataHandler {
 			return TemporaryError
 		}
 		tr.LogDebug("DATA started...")
-		i, err = wc.Write(tr.Body)
+		i, err = tr.Write(ctx, wc)
 		if err != nil {
 			tr.LogError(err, "error writing body to smtp backend")
 			return TemporaryError

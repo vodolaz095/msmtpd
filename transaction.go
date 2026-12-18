@@ -73,7 +73,7 @@ type Transaction struct {
 	Date time.Time
 	From *mail.Address
 
-	// Standart Headers from parsed message
+	// Standard Headers from parsed message
 	Sender     *mail.Address
 	ReplyTo    string
 	To         []*mail.Address
@@ -87,6 +87,7 @@ type Transaction struct {
 	// Headers stores array of extra headers of parsed message
 	Headers []Header
 	// Body stores unparsed message body
+	// DEPRECATED
 	Body []byte
 	// Parsed stores parsed message body
 	Parsed *mail.Message

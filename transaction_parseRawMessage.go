@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"context"
 	"fmt"
-	"io"
 	"net/mail"
 	"time"
 
@@ -35,6 +34,7 @@ var uniqueHeaders = []string{
 // parseRawMessage reads raw byte stream and tries to parse
 func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) (err error) {
 	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute.Int("msmtpd.body.size", input.Size()))
 	if input.Size() > t.server.MaxMessageSize {
 		return fmt.Errorf("message size %v is greater than limit %v", input.Size(), t.server.MaxMessageSize)
 	}
@@ -162,9 +162,6 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 	t.ReplyTo = t.Parsed.Header.Get("Reply-To")
 	t.InReplyTo = t.Parsed.Header.Get("In-Reply-To")
 	t.References = t.Parsed.Header.Get("References")
-	t.Body, err = io.ReadAll(t.Parsed.Body)
-	if err != nil {
-		return fmt.Errorf("error reading body: %w", err)
-	}
+
 	return nil
 }

@@ -58,6 +58,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				facts:    make(map[string]string, 0),
 				counters: make(map[string]float64, 0),
 				flags:    make(map[string]bool, 0),
+				server:   &Server{Context: t.Context(), MaxMessageSize: 10240},
 			}
 			err := tr.parseRawMessage(tt.Context(), bufio.NewReader(testCases[i].Input))
 			if err != nil {
@@ -76,6 +77,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			assert.Truef(tt, strings.HasPrefix(tr.Subject, testCases[i].SubjectPrefix),
 				"Subject %q does not start with %q", tr.Subject, testCases[i].SubjectPrefix,
 			)
+			tt.Logf("Body: %s", string(tr.Body))
 		})
 	}
 }

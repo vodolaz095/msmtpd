@@ -4,7 +4,6 @@ package rspamd
 // https://rspamd.com/doc/architecture/protocol.html
 
 import (
-	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -144,10 +143,16 @@ func DataChecker(opts Opts) msmtpd.DataChecker {
 		)
 		defer span.End()
 
-		payload := bytes.NewReader(transaction.Body)
+		pipeReader, pipeWriter := io.Pipe()
+		go func() {
+			_, err := transaction.Write(ctx, pipeWriter)
+			pipeWriter.CloseWithError(err) // closes pipe; if err != nil, reader gets it
+		}()
+
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-			fmt.Sprintf("%s%s", opts.URL, DefaultEndpoint), payload)
+			fmt.Sprintf("%s%s", opts.URL, DefaultEndpoint), pipeReader)
 		if err != nil {
+			pipeReader.Close()
 			transaction.LogError(err, "error while making HTTP request to RSPAMD")
 			return msmtpd.ErrorSMTP{
 				Code:    421,
@@ -247,9 +252,6 @@ func DataChecker(opts Opts) msmtpd.DataChecker {
 			}
 			return nil
 		case ActionRewriteSubject:
-			transaction.Body = subjectRegex.ReplaceAll(transaction.Body,
-				[]byte(fmt.Sprintf("Subject: %s", rr.Subject)),
-			)
 			transaction.Parsed.Header["Subject"] = []string{rr.Subject}
 			return nil
 		case ActionSoftReject:
