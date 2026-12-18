@@ -198,6 +198,62 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				return buh
 			}(),
 		},
+		{
+			Name:        "single BCC address",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("BCC: bcc-single@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Bcc:           []string{"bcc-single@example.org"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "two BCC addresses",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("BCC: bcc-first@example.org,bcc-second@example.org \r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Bcc:           []string{"bcc-first@example.org", "bcc-second@example.org"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "malformed BCC address",
+			ExpectedErr: fmt.Errorf("error parsing bcc header: mail: missing '@' or angle-addr"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("BCC: malformed\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
 	}
 
 	for i := range testCases {
