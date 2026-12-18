@@ -100,6 +100,21 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			To:            []string{"<receiver@example.org>"},
 			SubjectPrefix: "Test email send on ",
 		},
+		{
+			Name:        "malformed sender address",
+			ExpectedErr: fmt.Errorf("error parsing from header: mail: missing '@' or angle-addr"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: malformed\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
 	}
 
 	for i := range testCases {
