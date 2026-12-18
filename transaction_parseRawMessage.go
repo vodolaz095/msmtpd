@@ -140,7 +140,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 		t.Cc, err = t.Parsed.Header.AddressList("Cc")
 		if err != nil {
 			t.LogWarn("%s : while parsing message for cc header %s",
-				err, t.Parsed.Header.Get("To"),
+				err, t.Parsed.Header.Get("Cc"),
 			)
 			t.Hate(malformedMessagePenalty)
 			return fmt.Errorf("error parsing to header: %w", err)
@@ -151,7 +151,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 		t.Bcc, err = t.Parsed.Header.AddressList("Bcc")
 		if err != nil {
 			t.LogWarn("%s : while parsing message for bcc header %s",
-				err, t.Parsed.Header.Get("To"),
+				err, t.Parsed.Header.Get("Bcc"),
 			)
 			t.Hate(malformedMessagePenalty)
 			return fmt.Errorf("error parsing bcc header: %w", err)
