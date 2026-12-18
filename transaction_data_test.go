@@ -46,7 +46,7 @@ func TestMaxMessageSize(t *testing.T) {
 
 func TestDataHandler(t *testing.T) {
 	handlers := make([]DataHandler, 0)
-	handlers = append(handlers, func(_ context.Context, tr *Transaction) error {
+	handlers = append(handlers, func(ctx context.Context, tr *Transaction) error {
 		if len(tr.PTRs) == 0 {
 			t.Errorf("ptr records are not set")
 		}
@@ -62,7 +62,16 @@ func TestDataHandler(t *testing.T) {
 		if tr.RcptTo[0].Address != "recipient@example.net" {
 			t.Errorf("Unknown recipient: %v", tr.RcptTo[0].Address)
 		}
-		if !strings.Contains(string(tr.Body), "This is test message send from sender@example.org to recipient@example.net on") {
+		buf := bytes.NewBuffer(nil)
+		bytesWritten, err := tr.Write(ctx, buf)
+		if err != nil {
+			t.Errorf("error writing bytes: %s", err)
+			return err
+		}
+		if bytesWritten <= 0 {
+			t.Errorf("no bytes written?")
+		}
+		if !strings.Contains(buf.String(), "This is test message send from sender@example.org to recipient@example.net on") {
 			t.Errorf("Wrong message body: %v", string(tr.Body))
 		}
 		subject, found := tr.GetFact(SubjectFact)
