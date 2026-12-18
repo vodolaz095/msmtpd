@@ -103,7 +103,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 		}
 	}
 
-	// hande sender header
+	// handle sender header
 	if t.Parsed.Header.Get("Sender") != "" {
 		senders, err := t.Parsed.Header.AddressList("Sender")
 		if err != nil {
@@ -148,7 +148,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 	}
 
 	if t.Parsed.Header.Get("Bcc") != "" {
-		t.Cc, err = t.Parsed.Header.AddressList("Bcc")
+		t.Bcc, err = t.Parsed.Header.AddressList("Bcc")
 		if err != nil {
 			t.LogWarn("%s : while parsing message for bcc header %s",
 				err, t.Parsed.Header.Get("To"),
