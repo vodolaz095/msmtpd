@@ -15,7 +15,10 @@ import (
 
 // Write renders properly formatted message with headers and body into given writer
 func (t *Transaction) Write(ctx context.Context, input io.Writer) (bytesWritten int64, err error) {
-	span := trace.SpanFromContext(ctx)
+	_, span := t.server.Tracer.Start(ctx, "msmtpd.transaction.write",
+		trace.WithSpanKind(trace.SpanKindInternal), // важно
+	)
+	defer span.End()
 	var n int
 
 	tlsDetails := ""
@@ -51,6 +54,7 @@ func (t *Transaction) Write(ctx context.Context, input io.Writer) (bytesWritten 
 		return 0, fmt.Errorf("error received header: %w", err)
 	}
 	bytesWritten += int64(n)
+	span.AddEvent("received header is written")
 
 	for k, v := range t.Parsed.Header {
 		for _, val := range v {
@@ -70,6 +74,10 @@ func (t *Transaction) Write(ctx context.Context, input io.Writer) (bytesWritten 
 		return 0, fmt.Errorf("error writing separator: %w", err)
 	}
 	bytesWritten += int64(n)
+	span.AddEvent("headers are written", trace.WithAttributes(
+		attribute.Int("n_headers", len(t.Parsed.Header)),
+		attribute.Int64("total_bytes_written", bytesWritten),
+	))
 
 	bodyBytesWritten, err := io.Copy(input, t.Parsed.Body)
 	if err != nil {
@@ -78,6 +86,11 @@ func (t *Transaction) Write(ctx context.Context, input io.Writer) (bytesWritten 
 		return 0, fmt.Errorf("error writing body: %w", err)
 	}
 	result := bytesWritten + bodyBytesWritten
-	span.SetAttributes(attribute.Int64("msmtpd.transaction.bytes.written", result))
+	span.AddEvent("body is written", trace.WithAttributes(
+		attribute.Int64("body_bytes_written", bodyBytesWritten),
+		attribute.Int64("total_bytes_written", bytesWritten),
+	))
+
+	span.SetAttributes(attribute.Int64("msmtpd.transaction.body.bytes.written", result))
 	return result, nil
 }
