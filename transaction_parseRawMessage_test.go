@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"net/mail"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"go.opentelemetry.io/otel/trace"
@@ -40,9 +42,29 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			SubjectPrefix: "Test email send on ",
 		},
 		{
-			Name:          "recipient is missing",
-			ExpectedErr:   fmt.Errorf("to header is missing"),
-			Input:         bytes.NewBufferString(MakeTestMessage("sender@example.org")),
+			Name:        "sender is missing",
+			ExpectedErr: fmt.Errorf("error parsing from header: mail: header not in message"),
+			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
+				Date:      time.Now(),
+				To:        []*mail.Address{{Address: "receiver@example.org"}},
+				Subject:   fmt.Sprintf("Test email send on %s", time.Now().Format(time.RFC1123Z)),
+				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
+				Body:      "This is test message send",
+			}),
+			From:          "<sender@example.org>",
+			To:            []string{},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "recipient is missing",
+			ExpectedErr: fmt.Errorf("to header is missing"),
+			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
+				Date:      time.Now(),
+				From:      []*mail.Address{{Address: "sender@example.org"}},
+				Subject:   fmt.Sprintf("Test email send on %s", time.Now().Format(time.RFC1123Z)),
+				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
+				Body:      "This is test message send",
+			}),
 			From:          "<sender@example.org>",
 			To:            []string{},
 			SubjectPrefix: "Test email send on ",

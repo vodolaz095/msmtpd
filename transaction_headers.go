@@ -41,7 +41,7 @@ func (t *Transaction) SetHeader(name, value string) {
 func (t *Transaction) RemoveHeader(name string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.LogDebug("Removing header `%s: %s`", name)
+	t.LogDebug("Removing header `%s`", name)
 	if t.Parsed != nil {
 		delete(t.Parsed.Header, name)
 	}
