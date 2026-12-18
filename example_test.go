@@ -5,6 +5,7 @@ import (
 	"log"
 	"net"
 	"net/mail"
+	"os"
 	"strings"
 	"time"
 )
@@ -112,10 +113,14 @@ func Example() {
 		},
 		// DataHandlers do actual message delivery to persistent storage
 		DataHandlers: []DataHandler{
-			func(_ context.Context, tr *Transaction) error {
-				tr.LogInfo("We pretend we deliver %v bytes of message somehow", len(tr.Body))
-				// set float64 fact about transaction
-				tr.Incr("size", float64(len(tr.Body)))
+			func(ctx context.Context, tr *Transaction) error {
+				n, err := tr.Write(ctx, os.Stderr)
+				if err != nil {
+					return err
+				}
+				tr.LogInfo("We pretend we deliver %v bytes of message somehow", n)
+				// set float64 fact abount transaction
+				tr.Incr("size", float64(n))
 				return ErrServiceNotAvailable
 			},
 		},

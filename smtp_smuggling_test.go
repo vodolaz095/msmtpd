@@ -83,7 +83,6 @@ func TestSMTPSmugglingNotWorks(t *testing.T) {
 				DataHandlers: []DataHandler{
 					func(_ context.Context, tr *Transaction) error {
 						atomic.AddUint32(&numberOfMessagesAccepted, 1)
-						tt.Log("Message content: ", string(tr.Body))
 						return nil
 					},
 				},

@@ -77,7 +77,9 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			assert.Truef(tt, strings.HasPrefix(tr.Subject, testCases[i].SubjectPrefix),
 				"Subject %q does not start with %q", tr.Subject, testCases[i].SubjectPrefix,
 			)
-			tt.Logf("Body: %s", string(tr.Body))
+			buf := bytes.NewBufferString("")
+			tr.Write(tt.Context(), buf)
+			tt.Logf("Body: %s", buf.String())
 		})
 	}
 }
