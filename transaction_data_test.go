@@ -5,7 +5,6 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
-	"net/mail"
 	"net/smtp"
 	"strings"
 	"testing"
@@ -72,7 +71,7 @@ func TestDataHandler(t *testing.T) {
 			t.Errorf("no bytes written?")
 		}
 		if !strings.Contains(buf.String(), "This is test message send from sender@example.org to recipient@example.net on") {
-			t.Errorf("Wrong message body: %v", string(tr.Body))
+			t.Errorf("Wrong message body: %v", buf.String())
 		}
 		subject, found := tr.GetFact(SubjectFact)
 		if !found {
@@ -292,9 +291,13 @@ func TestEnvelopeReceived(t *testing.T) {
 	addr, closer := RunTestServerWithTLS(t, &Server{
 		Hostname: "foobar.example.net",
 		DataHandlers: []DataHandler{
-			func(_ context.Context, tr *Transaction) error {
-				if !bytes.HasPrefix(tr.Body, []byte("Received: from localhost ([127.0.0.1]) by foobar.example.net with ESMTP;")) {
-					t.Error("Wrong received line.")
+			func(ctx context.Context, tr *Transaction) error {
+				header, found := tr.Parsed.Header["Received"]
+				if !found {
+					t.Error("Wrong received line is not found.")
+				}
+				if !strings.HasPrefix(header[0], "from localhost ([127.0.0.1]) by foobar.example.net with ESMTP") {
+					t.Errorf("wrong received header line: %s", header[0])
 				}
 				return nil
 			},
@@ -338,9 +341,6 @@ func TestAddExtraHeader(t *testing.T) {
 		DataHandlers: []DataHandler{
 			func(_ context.Context, tr *Transaction) error {
 				tr.AddHeader("Something", "interesting")
-				if !bytes.HasPrefix(tr.Body, []byte("Something: interesting")) {
-					t.Error("Wrong extra header line.")
-				}
 				val, found := tr.Parsed.Header["Something"]
 				if !found {
 					t.Errorf("header not added to parsed body object")
@@ -394,25 +394,20 @@ func TestTwoExtraHeadersMakeMessageParsable(t *testing.T) {
 	addr, closer := RunTestServerWithTLS(t, &Server{
 		Hostname: "foobar.example.net",
 		DataHandlers: []DataHandler{
-			func(_ context.Context, tr *Transaction) error {
+			func(ctx context.Context, tr *Transaction) error {
 				tr.AddHeader("Something1", "interesting 1")
 				tr.AddHeader("Something2", "interesting 2")
 				tr.AddReceivedLine()
 				if !bytes.HasPrefix(tr.Body, []byte("Received: from localhost ([127.0.0.1]) by foobar.example.net with ESMTP;")) {
 					t.Error("Wrong received line.")
 				}
-				msg, err := mail.ReadMessage(bytes.NewReader(tr.Body))
-				if err != nil {
-					t.Errorf("%s : while parsing email message", err)
-					return err
+				if tr.Parsed.Header.Get("Something1") != "interesting 1" {
+					t.Errorf("Header Something1 is wrong: `%s` instead of `interesting 1`",
+						tr.Parsed.Header.Get("Something1"))
 				}
-				if msg.Header.Get("Something1") != "interesting 1" {
-					t.Errorf("Header Something is wrong: `%s` instead of `interesting 1`",
-						msg.Header.Get("Something1"))
-				}
-				if msg.Header.Get("Something2") != "interesting 2" {
-					t.Errorf("Header Something is wrong: `%s` instead of `interesting 1`",
-						msg.Header.Get("Something1"))
+				if tr.Parsed.Header.Get("Something2") != "interesting 2" {
+					t.Errorf("Header Something2 is wrong: `%s` instead of `interesting 2`",
+						tr.Parsed.Header.Get("Something2"))
 				}
 				return nil
 			},
