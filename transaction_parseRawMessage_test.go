@@ -101,7 +101,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			SubjectPrefix: "Test email send on ",
 		},
 		{
-			Name:        "malformed sender address",
+			Name:        "malformed from address",
 			ExpectedErr: fmt.Errorf("error parsing from header: mail: missing '@' or angle-addr"),
 			Input: func() *bytes.Buffer {
 				now := time.Now()
