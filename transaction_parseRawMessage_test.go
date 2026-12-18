@@ -69,6 +69,37 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			To:            []string{},
 			SubjectPrefix: "Test email send on ",
 		},
+		{
+			Name:        "from header with multiple addresses",
+			ExpectedErr: fmt.Errorf("error parsing from header: multiple addresses are not allowed"),
+			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
+				Date:      time.Now(),
+				From:      []*mail.Address{{Address: "sender1@example.org"}, {Address: "sender2@example.org"}},
+				To:        []*mail.Address{{Address: "receiver@example.org"}},
+				Subject:   fmt.Sprintf("Test email send on %s", time.Now().Format(time.RFC1123Z)),
+				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
+				Body:      "This is test message send",
+			}),
+			From:          "<sender1@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "sender header with multiple addresses",
+			ExpectedErr: fmt.Errorf("error parsing sender header: multiple addresses are not allowed"),
+			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
+				Date:      time.Now(),
+				From:      []*mail.Address{{Address: "sender1@example.org"}},
+				Sender:    []*mail.Address{{Address: "sender1@example.org"}, {Address: "sender2@example.org"}},
+				To:        []*mail.Address{{Address: "receiver@example.org"}},
+				Subject:   fmt.Sprintf("Test email send on %s", time.Now().Format(time.RFC1123Z)),
+				MessageID: fmt.Sprintf("<%s@localhost>", time.Now().Format("20060102150405")),
+				Body:      "This is test message send",
+			}),
+			From:          "<sender1@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			SubjectPrefix: "Test email send on ",
+		},
 	}
 
 	for i := range testCases {

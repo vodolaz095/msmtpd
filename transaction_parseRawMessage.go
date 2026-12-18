@@ -69,7 +69,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 	if len(from) != 1 {
 		t.LogWarn("From should contain 1 address")
 		t.Hate(malformedMessagePenalty)
-		return fmt.Errorf("error parsing from header: %w", err)
+		return fmt.Errorf("error parsing from header: multiple addresses are not allowed")
 	}
 	t.From = from[0]
 
@@ -116,7 +116,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 		if len(senders) != 1 {
 			t.LogWarn("Sender should contain 1 address")
 			t.Hate(malformedMessagePenalty)
-			return fmt.Errorf("error parsing sender header: %w", err)
+			return fmt.Errorf("error parsing sender header: multiple addresses are not allowed")
 		}
 		t.Sender = senders[0]
 	}
