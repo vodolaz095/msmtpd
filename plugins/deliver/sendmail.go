@@ -1,7 +1,6 @@
 package deliver
 
 import (
-	"bytes"
 	"context"
 	"log"
 	"os/exec"
@@ -59,7 +58,16 @@ func ViaSendmail(opts *SendmailOptions) msmtpd.DataHandler {
 		}
 		cmd := exec.CommandContext(ctx, opts.PathToExecutable, args...)
 		tr.LogDebug("Preparing to execute %s...", cmd.String())
-		cmd.Stdin = bytes.NewBuffer(tr.Body)
+		inputPipe, err := cmd.StdinPipe()
+		if err != nil {
+			tr.LogError(err, "while opening pipe to command stdin")
+			return TemporaryError
+		}
+		_, err = tr.Write(ctx, inputPipe)
+		if err != nil {
+			tr.LogError(err, "while writing data into command stdin pipe")
+			return TemporaryError
+		}
 		output, err := cmd.CombinedOutput()
 		if err != nil {
 			tr.LogError(err, "while executing sendmail command")

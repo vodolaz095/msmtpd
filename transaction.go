@@ -25,6 +25,11 @@ const (
 	ESMTP Protocol = "ESMTP"
 )
 
+type Header struct {
+	Key   string
+	Value []string
+}
+
 // Transaction used to handle all SMTP protocol interactions with client
 type Transaction struct {
 	// ID is unique transaction identificator
@@ -60,11 +65,29 @@ type Transaction struct {
 	// Password from authentication, if authenticated
 	Password string
 	// MailFrom stores address from which this message is originated as client says via `MAIL FROM:`
-	MailFrom mail.Address
+	MailFrom *mail.Address
 	// RcptTo stores addresses for which this message should be delivered as client says via `RCPT TO:`
-	RcptTo []mail.Address
+	RcptTo []*mail.Address
 
+	// Mandatory headers
+	Date time.Time
+	From *mail.Address
+
+	// Standard Headers from parsed message
+	Sender     *mail.Address
+	ReplyTo    string
+	To         []*mail.Address
+	Cc         []*mail.Address
+	Bcc        []*mail.Address
+	MessageID  string
+	InReplyTo  string
+	References string
+	Subject    string
+
+	// Headers stores array of extra headers of parsed message
+	Headers []Header
 	// Body stores unparsed message body
+	// DEPRECATED
 	Body []byte
 	// Parsed stores parsed message body
 	Parsed *mail.Message
@@ -79,7 +102,7 @@ type Transaction struct {
 	flags map[string]bool
 
 	// Aliases are actual users addresses used by delivery plugins
-	Aliases []mail.Address
+	Aliases []*mail.Address
 
 	// ctx is main transaction context
 	ctx context.Context

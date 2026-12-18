@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/mail"
+	"os"
 	"strings"
 
 	"github.com/vodolaz095/msmtpd"
@@ -83,10 +84,14 @@ func main() {
 		},
 		// DataHandlers are actual message delivery to persistent storage
 		DataHandlers: []msmtpd.DataHandler{
-			func(_ context.Context, tr *msmtpd.Transaction) error {
-				tr.LogInfo("We pretend we deliver %v bytes of message somehow", len(tr.Body))
+			func(ctx context.Context, tr *msmtpd.Transaction) error {
+				n, err := tr.Write(ctx, os.Stderr)
+				if err != nil {
+					return err
+				}
+				tr.LogInfo("We pretend we deliver %v bytes of message somehow", n)
 				// set float64 fact abount transaction
-				tr.Incr("size", float64(len(tr.Body)))
+				tr.Incr("size", float64(n))
 				return msmtpd.ErrServiceNotAvailable
 			},
 		},

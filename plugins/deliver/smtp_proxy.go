@@ -139,12 +139,12 @@ func ViaSMTPProxy(opts SMTPProxyOptions) msmtpd.DataHandler {
 			return TemporaryError
 		}
 		tr.LogDebug("DATA started...")
-		i, err = wc.Write(tr.Body)
+		n, err := tr.Write(ctx, wc)
 		if err != nil {
 			tr.LogError(err, "error writing body to smtp backend")
 			return TemporaryError
 		}
-		tr.LogDebug("%v bytes of DATA is written, closing...", i)
+		tr.LogDebug("%v bytes of DATA is written, closing...", n)
 		err = wc.Close()
 		if err != nil {
 			tr.LogError(err, "error closing data to smtp backend")
@@ -156,7 +156,7 @@ func ViaSMTPProxy(opts SMTPProxyOptions) msmtpd.DataHandler {
 			tr.LogError(err, "error closing connection to smtp backend")
 			return TemporaryError
 		}
-		tr.LogInfo("Message of %v bytes is proxied to smtp backend %s", i, opts.Address)
+		tr.LogInfo("Message of %v bytes is proxied to smtp backend %s", n, opts.Address)
 		return nil
 	}
 }

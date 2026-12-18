@@ -19,7 +19,7 @@ func MoveToDirectory(directory string) msmtpd.DataHandler {
 	if err != nil {
 		log.Fatalf("%s : while making MoveToDirectory directory at %s", err, directory)
 	}
-	return func(_ context.Context, tr *msmtpd.Transaction) error {
+	return func(ctx context.Context, tr *msmtpd.Transaction) error {
 		if !tr.IsFlagSet(FlagName) {
 			tr.LogDebug("Flag %s is not set, no moving to quarantine directory", FlagName)
 			return nil
@@ -46,7 +46,7 @@ func MoveToDirectory(directory string) msmtpd.DataHandler {
 				Message: "Requested action not taken: insufficient system storage",
 			}
 		}
-		_, trErr = f.Write(tr.Body)
+		_, trErr = tr.Write(ctx, f)
 		if trErr != nil {
 			tr.LogError(trErr, fmt.Sprintf("while writing quarantine file at %s", name))
 			return msmtpd.ErrorSMTP{

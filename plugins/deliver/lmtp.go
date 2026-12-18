@@ -69,7 +69,7 @@ func write(conn *textproto.Conn, msg string) error {
 
 // ViaLocalMailTransferProtocol sends email message via LMTP protocol
 func ViaLocalMailTransferProtocol(opts LMTPOptions) msmtpd.DataHandler {
-	return func(_ context.Context, tr *msmtpd.Transaction) error {
+	return func(ctx context.Context, tr *msmtpd.Transaction) error {
 		if tr.IsFlagSet(DiscardFlag) {
 			tr.LogInfo("Message was discarded, nothing is send to %s", opts.String())
 			return nil
@@ -160,7 +160,7 @@ func ViaLocalMailTransferProtocol(opts LMTPOptions) msmtpd.DataHandler {
 			return TemporaryError
 		}
 		tr.LogDebug("Streaming message...")
-		n, err := pr.DotWriter().Write(tr.Body)
+		n, err := tr.Write(ctx, pr.DotWriter())
 		if err != nil {
 			tr.LogError(err, "while writing message body")
 			return TemporaryError
