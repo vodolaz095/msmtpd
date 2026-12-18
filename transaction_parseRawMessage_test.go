@@ -260,6 +260,171 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			SubjectPrefix: "Test email send on ",
 		},
 		{
+			Name:        "duplicate Date header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Date' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate Subject header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Subject' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("Subject: First Subject\r\n")
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("Subject: Second Subject\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate To header",
+			ExpectedErr: fmt.Errorf("duplicate header 'To' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("To: receiver2@example.org\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate Message-Id header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Message-Id' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate From header",
+			ExpectedErr: fmt.Errorf("duplicate header 'From' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("From: sender2@example.org\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate Reply-To header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Reply-To' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("Reply-To: reply@example.org\r\n")
+				buh.WriteString("Reply-To: reply2@example.org\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate Cc header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Cc' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("Cc: cc@example.org\r\n")
+				buh.WriteString("Cc: cc2@example.org\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate Bcc header",
+			ExpectedErr: fmt.Errorf("duplicate header 'Bcc' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("Bcc: bcc@example.org\r\n")
+				buh.WriteString("Bcc: bcc2@example.org\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate In-Reply-To header",
+			ExpectedErr: fmt.Errorf("duplicate header 'In-Reply-To' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("In-Reply-To: <msg1@example.org>\r\n")
+				buh.WriteString("In-Reply-To: <msg2@example.org>\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "duplicate References header",
+			ExpectedErr: fmt.Errorf("duplicate header 'References' with 2 parts found!"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("References: <ref1@example.org>\r\n")
+				buh.WriteString("References: <ref2@example.org>\r\n")
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
 			Name:        "malformed BCC address",
 			ExpectedErr: fmt.Errorf("error parsing bcc header: mail: missing '@' or angle-addr"),
 			Input: func() *bytes.Buffer {
