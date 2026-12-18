@@ -12,6 +12,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+// handleData process message body when `DATA` is called.
+// TODO - refactor
 func (t *Transaction) handleDATA(cmd command) {
 	ctx, span := t.server.Tracer.Start(t.Context(), "msmtpd.transaction.handle_data",
 		trace.WithSpanKind(trace.SpanKindInternal), // важно
