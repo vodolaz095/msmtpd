@@ -21,6 +21,7 @@ type parseRawMessageTestCase struct {
 	From          string
 	To            []string
 	Cc            []string
+	Bcc           []string
 	SubjectPrefix string
 }
 
@@ -58,7 +59,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				Body:      "This is test message send",
 			}),
 			From:          "<sender@example.org>",
-			To:            []string{},
 			SubjectPrefix: "Test email send on ",
 		},
 		{
@@ -72,7 +72,6 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				Body:      "This is test message send",
 			}),
 			From:          "<sender@example.org>",
-			To:            []string{},
 			SubjectPrefix: "Test email send on ",
 		},
 		{
@@ -104,6 +103,67 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			}),
 			From:          "<sender1@example.org>",
 			To:            []string{"<receiver@example.org>"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "single CC address",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				cc := "cc-single@example.org"
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("CC: %s\r\n", cc))
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Cc:            []string{"cc-single@example.org"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "two CC addresses",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				cc1 := "cc-first@example.org"
+				cc2 := "cc-second@example.org"
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString(fmt.Sprintf("CC: %s, %s\r\n", cc1, cc2))
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Cc:            []string{"cc-first@example.org", "cc-second@example.org"},
+			SubjectPrefix: "Test email send on ",
+		},
+		{
+			Name:        "malformed CC address",
+			ExpectedErr: fmt.Errorf("error parsing cc header: mail: missing '@' or angle-addr"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("CC: malformed\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
 			SubjectPrefix: "Test email send on ",
 		},
 		{
@@ -182,6 +242,18 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			assert.Truef(tt, strings.HasPrefix(tr.Subject, testCases[i].SubjectPrefix),
 				"Subject %q does not start with %q", tr.Subject, testCases[i].SubjectPrefix,
 			)
+			if len(testCases[i].Cc) > 0 {
+				assert.Len(tt, tr.Cc, len(testCases[i].Cc))
+				for j := range testCases[i].Cc {
+					assert.Equal(tt, testCases[i].Cc[j], tr.Cc[j].Address)
+				}
+			}
+			if len(testCases[i].Bcc) > 0 {
+				assert.Len(tt, tr.Bcc, len(testCases[i].Bcc))
+				for j := range testCases[i].Bcc {
+					assert.Equal(tt, testCases[i].Bcc[j], tr.Bcc[j].Address)
+				}
+			}
 			buf := bytes.NewBufferString("")
 			tr.Write(tt.Context(), buf)
 			tt.Logf("Body: %s", buf.String())

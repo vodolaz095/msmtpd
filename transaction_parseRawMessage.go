@@ -143,7 +143,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 				err, t.Parsed.Header.Get("Cc"),
 			)
 			t.Hate(malformedMessagePenalty)
-			return fmt.Errorf("error parsing to header: %w", err)
+			return fmt.Errorf("error parsing cc header: %w", err)
 		}
 	}
 
