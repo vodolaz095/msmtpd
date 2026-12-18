@@ -50,6 +50,46 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			SubjectPrefix: "Test email send on ",
 		},
 		{
+			Name:        "empty subject header",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("Subject:\r\n")
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message with empty subject\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Cc:            nil,
+			Bcc:           nil,
+			SubjectPrefix: "",
+		},
+		{
+			Name:        "minimal valid email",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: minimal.sender@example.org\r\n")
+				buh.WriteString("To: minimal.recipient@example.org\r\n")
+				buh.WriteString("Subject: Minimal email test\r\n")
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("Minimal body\r\n")
+				return buh
+			}(),
+			From:          "<minimal.sender@example.org>",
+			To:            []string{"<minimal.recipient@example.org>"},
+			Cc:            nil,
+			Bcc:           nil,
+			SubjectPrefix: "Minimal email test",
+		},
+		{
 			Name:        "from header is missing",
 			ExpectedErr: fmt.Errorf("error parsing from header: mail: header not in message"),
 			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
