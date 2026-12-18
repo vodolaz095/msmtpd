@@ -134,6 +134,7 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 			return fmt.Errorf("error parsing to header: %w", err)
 		}
 	} else {
+		// TODO load from RCPT TO
 		t.LogWarn("To header is missing")
 		t.Hate(malformedMessagePenalty)
 		return fmt.Errorf("to header is missing")

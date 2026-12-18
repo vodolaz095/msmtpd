@@ -101,11 +101,10 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			ExpectedErr: nil,
 			Input: func() *bytes.Buffer {
 				now := time.Now()
-				cc := "cc-single@example.org"
 				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
 				buh.WriteString("From: sender@example.org\r\n")
 				buh.WriteString("To: receiver@example.org\r\n")
-				buh.WriteString(fmt.Sprintf("CC: %s\r\n", cc))
+				buh.WriteString("CC: cc-single@example.org\r\n")
 				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
 				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
 				buh.WriteString("\r\n")
