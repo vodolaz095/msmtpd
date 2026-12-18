@@ -115,6 +115,37 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				return buh
 			}(),
 		},
+		{
+			Name:        "malformed from address",
+			ExpectedErr: fmt.Errorf("error parsing to header: mail: missing '@' or angle-addr"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: malformed\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
+		{
+			Name:        "malformed sender address",
+			ExpectedErr: fmt.Errorf("error parsing sender header: mail: missing '@' or angle-addr"),
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("Sender: malformed\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+		},
 	}
 
 	for i := range testCases {
