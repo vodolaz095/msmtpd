@@ -36,7 +36,7 @@ func AcceptMailFromDomainsOrAddresses(whitelistedDomains, whitelistedAddresses [
 			transaction.LogInfo("Sender's %s domain is whitelisted", transaction.MailFrom.String())
 			return nil
 		}
-		_, found = goodMailFroms[transaction.MailFrom]
+		_, found = goodMailFroms[*transaction.MailFrom]
 		if found {
 			transaction.LogInfo("Sender %s is whitelisted", transaction.MailFrom.String())
 			return nil

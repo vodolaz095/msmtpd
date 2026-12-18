@@ -46,7 +46,7 @@ func (t *Transaction) handleRCPT(cmd command) {
 		t.reply(530, "Authentication Required.")
 		return
 	}
-	if t.MailFrom.Address == "" && !t.IsFlagSet(NullSenderFlag) {
+	if t.MailFrom == nil && !t.IsFlagSet(NullSenderFlag) {
 		t.LogDebug("RCPT TO called without MAIL FROM")
 		span.AddEvent("RCPT TO called without MAIL FROM")
 		t.Hate(missingParameterPenalty)
@@ -76,7 +76,7 @@ func (t *Transaction) handleRCPT(cmd command) {
 			return
 		}
 	}
-	t.RcptTo = append(t.RcptTo, *addr)
+	t.RcptTo = append(t.RcptTo, addr)
 	switch len(t.RcptTo) {
 	case 1:
 		t.LogInfo("Recipient %s will be 1st one in transaction!", addr)

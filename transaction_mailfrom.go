@@ -48,7 +48,7 @@ func (t *Transaction) handleMAIL(cmd command) {
 		t.reply(530, "Authentication Required.")
 		return
 	}
-	if t.MailFrom.Address != "" {
+	if t.MailFrom != nil {
 		span.AddEvent("MAIL FROM was already called")
 		t.LogDebug("MAIL FROM was already called")
 		t.Hate(missingParameterPenalty)
@@ -64,9 +64,9 @@ func (t *Transaction) handleMAIL(cmd command) {
 			t.reply(502, "Malformed e-mail address")
 			return
 		}
-		t.MailFrom = *addr
+		t.MailFrom = addr
 	} else {
-		t.MailFrom = mail.Address{}
+		t.MailFrom = &mail.Address{}
 		t.SetFlag(NullSenderFlag)
 	}
 	t.LogDebug("Checking MAIL FROM %s by %v SenderCheckers...",

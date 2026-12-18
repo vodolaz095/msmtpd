@@ -133,8 +133,13 @@ func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) 
 			t.Hate(malformedMessagePenalty)
 			return fmt.Errorf("error parsing to header: %w", err)
 		}
+	} else if len(t.Aliases) > 0 {
+		t.LogWarn("To header is missing, loading from aliases")
+		t.To = t.Aliases
+	} else if len(t.RcptTo) > 0 {
+		t.LogWarn("To header is missing, loading from RCPT TO")
+		t.To = t.RcptTo
 	} else {
-		// TODO load from RCPT TO
 		t.LogWarn("To header is missing")
 		t.Hate(malformedMessagePenalty)
 		return fmt.Errorf("to header is missing")

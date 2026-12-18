@@ -108,7 +108,7 @@ func main() {
 			// copies of messages are send using Transaction.Aliases
 			func(_ context.Context, tr *msmtpd.Transaction) error {
 				tr.Aliases = append(tr.Aliases, tr.RcptTo...)
-				tr.Aliases = append(tr.Aliases, mail.Address{
+				tr.Aliases = append(tr.Aliases, &mail.Address{
 					Name:    "Big Brother",
 					Address: "big.brother@example.org",
 				})

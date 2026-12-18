@@ -65,9 +65,9 @@ type Transaction struct {
 	// Password from authentication, if authenticated
 	Password string
 	// MailFrom stores address from which this message is originated as client says via `MAIL FROM:`
-	MailFrom mail.Address
+	MailFrom *mail.Address
 	// RcptTo stores addresses for which this message should be delivered as client says via `RCPT TO:`
-	RcptTo []mail.Address
+	RcptTo []*mail.Address
 
 	// Mandatory headers
 	Date time.Time
@@ -102,7 +102,7 @@ type Transaction struct {
 	flags map[string]bool
 
 	// Aliases are actual users addresses used by delivery plugins
-	Aliases []mail.Address
+	Aliases []*mail.Address
 
 	// ctx is main transaction context
 	ctx context.Context

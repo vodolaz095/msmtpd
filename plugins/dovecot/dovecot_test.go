@@ -114,8 +114,8 @@ func TestDovecot_DeliverRcptTo(t *testing.T) {
 		ID:        "dovecot_deliver_rcpt",
 		StartedAt: time.Now(),
 		Body:      []byte(validMessage),
-		MailFrom:  mail.Address{Name: "who cares", Address: rcptTo},
-		RcptTo: []mail.Address{
+		MailFrom:  &mail.Address{Name: "who cares", Address: rcptTo},
+		RcptTo: []*mail.Address{
 			{Name: "who cares", Address: rcptTo},
 			{Name: "somebody", Address: "somebody@example.org"},
 		},
@@ -141,8 +141,8 @@ func TestDovecot_DeliverAliases(t *testing.T) {
 		ID:        "dovecot_deliver_alias",
 		StartedAt: time.Now(),
 		Body:      []byte(validMessage),
-		MailFrom:  mail.Address{Name: "who cares", Address: rcptTo},
-		Aliases: []mail.Address{
+		MailFrom:  &mail.Address{Name: "who cares", Address: rcptTo},
+		Aliases: []*mail.Address{
 			{Name: "who cares", Address: rcptTo},
 			{Name: "somebody", Address: "somebody@example.org"},
 		},

@@ -47,7 +47,7 @@ func (t *Transaction) handleDATA(cmd command) {
 		t.reply(530, "Authentication Required.")
 		return
 	}
-	if t.MailFrom.Address == "" && !t.IsFlagSet(NullSenderFlag) {
+	if t.MailFrom == nil && !t.IsFlagSet(NullSenderFlag) {
 		t.Hate(missingParameterPenalty)
 		t.LogDebug("DATA called without MAIL FROM!")
 		span.AddEvent("DATA called without MAIL FROM!")
