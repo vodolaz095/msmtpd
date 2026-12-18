@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -34,10 +35,12 @@ var uniqueHeaders = []string{
 // parseRawMessage reads raw byte stream and tries to parse
 func (t *Transaction) parseRawMessage(ctx context.Context, input *bufio.Reader) (err error) {
 	span := trace.SpanFromContext(ctx)
-	span.SetAttributes(attribute.Int("msmtpd.body.size", input.Size()))
-	if input.Size() > t.server.MaxMessageSize {
-		return fmt.Errorf("message size %v is greater than limit %v", input.Size(), t.server.MaxMessageSize)
-	}
+	defer func() {
+		if err != nil {
+			span.SetStatus(codes.Error, err.Error())
+			span.RecordError(err)
+		}
+	}()
 
 	t.Parsed, err = mail.ReadMessage(input)
 	if err != nil {

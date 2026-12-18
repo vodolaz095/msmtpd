@@ -19,6 +19,7 @@ type parseRawMessageTestCase struct {
 	ExpectedErr   error
 	Input         *bytes.Buffer
 	From          string
+	Sender        string
 	To            []string
 	Cc            []string
 	Bcc           []string
@@ -49,7 +50,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			SubjectPrefix: "Test email send on ",
 		},
 		{
-			Name:        "sender is missing",
+			Name:        "from header is missing",
 			ExpectedErr: fmt.Errorf("error parsing from header: mail: header not in message"),
 			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
 				Date:      time.Now(),
@@ -60,7 +61,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			}),
 		},
 		{
-			Name:        "recipient is missing",
+			Name:        "to header is missing",
 			ExpectedErr: fmt.Errorf("to header is missing"),
 			Input: MakeTestMessageByOptions(&MakeTestMessageOptions{
 				Date:      time.Now(),
@@ -199,6 +200,26 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			}(),
 		},
 		{
+			Name:        "sender address is ok",
+			ExpectedErr: nil,
+			Input: func() *bytes.Buffer {
+				now := time.Now()
+				buh := bytes.NewBufferString(fmt.Sprintf("Date: %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString("From: sender@example.org\r\n")
+				buh.WriteString("To: receiver@example.org\r\n")
+				buh.WriteString("Sender: Real Sender <real_sender@example.org>\r\n")
+				buh.WriteString(fmt.Sprintf("Subject: Test email send on %s\r\n", now.Format(time.RFC1123Z)))
+				buh.WriteString(fmt.Sprintf("Message-Id: <%s@localhost>\r\n", now.Format("20060102150405")))
+				buh.WriteString("\r\n")
+				buh.WriteString("This is test message send\r\n")
+				return buh
+			}(),
+			From:          "<sender@example.org>",
+			To:            []string{"<receiver@example.org>"},
+			Sender:        "\"Real Sender\" <real_sender@example.org>",
+			SubjectPrefix: "Test email send on ",
+		},
+		{
 			Name:        "single BCC address",
 			ExpectedErr: nil,
 			Input: func() *bytes.Buffer {
@@ -276,6 +297,12 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				}
 				return
 			}
+			if testCases[i].ExpectedErr != nil {
+				if !assert.Error(tt, err, "expected error is not thrown") {
+					return
+				}
+			}
+
 			assert.Equal(tt, testCases[i].From, tr.From.String(), "wrong sender")
 			assert.Equal(tt, len(testCases[i].To), len(tr.To), "number of recipients does not match")
 			for j := range testCases[i].To {
@@ -295,6 +322,9 @@ func TestTransactionParseRawMessage(t *testing.T) {
 				for j := range testCases[i].Bcc {
 					assert.Equal(tt, testCases[i].Bcc[j], tr.Bcc[j].Address)
 				}
+			}
+			if testCases[i].Sender != "" {
+				assert.Equal(tt, testCases[i].Sender, tr.Sender.String())
 			}
 			buf := bytes.NewBufferString("")
 			tr.Write(tt.Context(), buf)
