@@ -20,11 +20,17 @@ type parseRawMessageTestCase struct {
 	Input         *bytes.Buffer
 	From          string
 	To            []string
+	Cc            []string
 	SubjectPrefix string
 }
 
 func TestTransactionParseRawMessage(t *testing.T) {
 	testCases := []parseRawMessageTestCase{
+		{
+			Name:        "Dramatically malformed",
+			ExpectedErr: fmt.Errorf("error parsing body: malformed header line: \"lol\""),
+			Input:       bytes.NewBufferString("lol"),
+		},
 		{
 			Name:          "Basic",
 			ExpectedErr:   nil,
@@ -116,7 +122,7 @@ func TestTransactionParseRawMessage(t *testing.T) {
 			}(),
 		},
 		{
-			Name:        "malformed from address",
+			Name:        "malformed to address",
 			ExpectedErr: fmt.Errorf("error parsing to header: mail: missing '@' or angle-addr"),
 			Input: func() *bytes.Buffer {
 				now := time.Now()
